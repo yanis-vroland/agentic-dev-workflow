@@ -93,7 +93,7 @@ La CI installe elle-même gitleaks en version fixée, et vérifie l'archive avec
      docs/specs/004-reprise-de-session.md docs/specs/005-capitalisation-des-pieges.md \
      docs/specs/006-revue-securite-et-hooks-qualite.md docs/specs/007-modele-par-agent.md \
      docs/specs/008-cadrage-et-plan-global.md docs/specs/009-design-system-et-maquette.md \
-     docs/specs/010-noms-exclus.md \
+     docs/specs/010-noms-exclus.md docs/specs/011-mesures-du-workflow.md \
      scripts/init.sh scripts/lint-shell.sh \
      tests/init-script.sh tests/lint-shell.sh .github/workflows/template-ci.yml \
      docs/demo/demo.gif docs/demo/demo.tape docs/guide-adoption.md renovate.json
@@ -215,6 +215,7 @@ Le template a été construit avec sa propre chaîne, du 7 au 13 octobre 2026 : 
 | [Spec 008](docs/specs/008-cadrage-et-plan-global.md), cadrage et plan global conduits par l'agent (frictions de Tidemark) | #44 (spec et tests), #46 (implémentation), #50 et #51 (suites) |
 | [Spec 009](docs/specs/009-design-system-et-maquette.md), design system et maquette avant les tests (frictions de Tidemark) | #45 (spec), #52 (implémentation) |
 | [Spec 010](docs/specs/010-noms-exclus.md), garde-fou des noms exclus et contrôle avant publication (frictions de Tidemark) | #58 (spec et garde-fou), #60 (`/publier`) |
+| [Spec 011](docs/specs/011-mesures-du-workflow.md), mesures du workflow : incidents et durées des subagents (issue #64) | #72 (spec) |
 | [ADR-001](docs/adr/001-authentification-ci.md) à [ADR-003](docs/adr/003-strategie-test-first.md) | ADR-001 dans #1 ; ADR-002 et ADR-003 dans #21, tirés des constats des PR #4 à #13 |
 | [ADR-004](docs/adr/004-choix-outil-agent.md), outil d'agent (proposé) | #36 |
 
