@@ -91,6 +91,55 @@ check_entries() {
     fi
     previous=$stamp
   done < <(grep '^## ' <<<"$content")
+  check_measures "$file" "$content"
+}
+
+# check_measures <fichier> <contenu> : rubrique « Incidents et durées » (spec 011).
+# Exigée dans toute entrée qui contient « Prochaine étape » ; chaque ligne suit
+# le format du modèle ; « - Aucun » est seul. Comparaisons octet par octet : les
+# libellés accentués et « · » sont des littéraux UTF-8.
+check_measures() {
+  local file=$1 content=$2 problem
+  while IFS= read -r problem; do
+    [ -n "$problem" ] && refuse "$problem"
+  done < <(LC_ALL=C awk -v f="$file" '
+    function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t\r]+$/, "", s); return s }
+    function valid_incident(line,   p, n) {
+      n = split(line, p, / · /)
+      return n >= 5 && p[1] ~ /^- Incident : ./ &&
+        p[n-3] ~ /^étape : (cadrage|spec|maquette|tests|implémentation|revue|test humain|PR|CI|session|autre)$/ &&
+        p[n-2] ~ /^perdu : ([1-9][0-9]*|\?) min \((mesuré|estimé)\)$/ &&
+        p[n-2] !~ /^perdu : \? min \(mesuré\)$/ &&
+        p[n-1] ~ /^gravité : (faible|moyenne|haute)$/ &&
+        p[n] ~ /^suite : (PR #[0-9]+|issue #[0-9]+|docs\/learnings\/[^ ]+\.md|aucune)$/
+    }
+    function valid_duration(line,   p, n) {
+      n = split(line, p, / · /)
+      return n >= 3 && p[1] ~ /^- Durée : [A-Za-z0-9_.:-]+$/ && p[n] ~ /^[1-9][0-9]* min \(mesuré\)$/
+    }
+    function flush() {
+      if (!entry) return
+      if (has_next && !has_rubric)
+        printf "%s : entrée « %s » complète (avec « Prochaine étape ») sans rubrique « Incidents et durées » (spec 011).\n", f, entry
+      if (has_none && lines > 1)
+        printf "%s : entrée « %s », « - Aucun » accompagné d autres lignes dans « Incidents et durées ».\n", f, entry
+    }
+    /^## / { flush(); entry = substr($0, 4); has_next = has_rubric = has_none = lines = in_r = 0; next }
+    /^#/ {
+      in_r = ($0 ~ /^### Incidents et durées[ \t]*$/)
+      if (in_r) has_rubric = 1
+      if ($0 ~ /^### Prochaine étape[ \t]*$/) has_next = 1
+      next
+    }
+    in_r && /^- / {
+      line = trim($0)
+      lines++
+      if (line == "- Aucun") { has_none = 1; next }
+      if (line ~ /^- Incident : / && valid_incident(line)) next
+      if (line ~ /^- Durée : / && valid_duration(line)) next
+      printf "%s:%d : ligne « %s » mal formée dans « Incidents et durées » (format du modèle de journal, spec 011).\n", f, NR, line
+    }
+    END { flush() }' <<<"$content")
 }
 
 while IFS=$'\t' read -r status path; do

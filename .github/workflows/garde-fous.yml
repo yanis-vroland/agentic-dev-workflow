@@ -36,6 +36,7 @@ jobs:
           tests/verifier-modeles.sh tests/restrict-learnings.sh
           scripts/verifier-noms-exclus.sh tests/verifier-noms-exclus.sh
           scripts/verifier-avant-public.sh tests/verifier-avant-public.sh
+          scripts/mesures.sh
 
       - name: Tests des hooks de Claude Code
         run: bash tests/hooks.sh

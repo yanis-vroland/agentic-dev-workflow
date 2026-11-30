@@ -41,6 +41,27 @@ exclus ») :
 
 - …
 
+### Incidents et durées
+
+<!--
+Mesures du workflow (spec 011), remplies sans qu'on le demande. Un incident est
+une friction de la chaîne elle-même, quelle que soit sa durée : étape rejouée,
+commande refusée à tort, correction demandée par l'humain, revue IA ou CI en
+échec, subagent interrompu, attente due au workflow. Une ligne par élément :
+
+  - Incident : <problème> · étape : <étape> · perdu : <n> min (mesuré|estimé) · gravité : faible|moyenne|haute · suite : <PR #n | issue #n | docs/learnings/<fichier>.md | aucune>
+  - Durée : <subagent> · <tâche> · <n> min (mesuré)
+  - Aucun
+
+Étapes : cadrage, spec, maquette, tests, implémentation, revue, test humain, PR, CI, session, autre.
+<n> : minutes entières, arrondies à la minute supérieure, jamais 0. « ? » à la
+place de <n> seulement avec « estimé ». Une durée de subagent est celle que
+renvoie l'outil qui l'a lancé, sinon pas de ligne. Exigée dans toute entrée
+qui contient « Prochaine étape » ; scripts/mesures.sh agrège les journaux.
+-->
+
+- …
+
 ### Prochaine étape
 
 <!-- Ce que la session suivante doit faire en premier. Le hook de début de

@@ -27,4 +27,31 @@ Branche `feat/mesures-workflow`.
 
 ### Prochaine étape
 
-- Accord de Yanis sur les tests, puis implémentation jusqu'au vert.
+- Implémentation (fait dans l'entrée suivante).
+
+## 2026-11-30 12:28
+
+### Fait
+
+- Implémentation de la spec 011 après le go de Yanis : \`scripts/mesures.sh\` (agrégat), contrôle de la rubrique dans \`.github/scripts/verifier-journal.sh\` (fonction \`check_measures\`), rubrique dans \`docs/templates/journal.md\`, \`CLAUDE.md\` (« Reprise de session », cinq rubriques), renvoi dans la spec 004, copie de \`scripts/mesures.sh\` par \`init.sh\`, tests branchés en CI (\`template-ci.yml\` pour \`tests/mesures.sh\`, shellcheck de \`scripts/mesures.sh\` dans \`garde-fous.yml\`), README.
+- Tous les tests au vert en local (13 fichiers), lint et shellcheck au vert. Aucun test modifié pendant l'implémentation.
+- Contrôle par mutation de \`verifier-journal.sh\` : 9 protections désactivées une à une (rubrique absente, « Aucun » avec d'autres lignes, ligne invalide, « ? » mesuré, durée estimée, étape et gravité hors liste, durée 0, contrôle non appelé), chacune fait échouer de 1 à 28 tests.
+- \`scripts/mesures.sh\` sur ce dépôt : 1 lancement de \`test-writer\`, 4 min.
+
+### Décisions
+
+- Agent : comparaisons \`awk\` en \`LC_ALL=C\` (libellés UTF-8 comparés comme octets, même résultat quelle que soit la locale de la CI).
+- Agent : toute puce de la rubrique qui n'est ni un incident, ni une durée, ni « - Aucun » est refusée, y compris le « - … » du modèle laissé tel quel.
+- Agent : \`tests/mesures.sh\` tourne dans la CI du template seulement (il lit la spec 004, absente des projets).
+
+### Corrections et limites
+
+- Testé en local avec l'\`awk\` de macOS seulement : la CI Linux (mawk ou gawk) confirmera.
+
+### Incidents et durées
+
+- Incident : contrôle par mutation plus long que le délai de 120 s de la commande, passé en arrière-plan · étape : tests · perdu : 1 min (estimé) · gravité : faible · suite : aucune
+
+### Prochaine étape
+
+- Revue de sécurité du diff (\`security-reviewer\`), puis test humain par Yanis.

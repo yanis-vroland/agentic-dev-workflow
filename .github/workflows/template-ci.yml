@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Syntaxe des scripts du template et de leurs tests (shellcheck)
-        run: shellcheck scripts/*.sh tests/init-script.sh tests/lint-shell.sh tests/verifier-noms-exclus.sh tests/verifier-avant-public.sh
+        run: shellcheck scripts/*.sh tests/init-script.sh tests/lint-shell.sh tests/verifier-noms-exclus.sh tests/verifier-avant-public.sh tests/mesures.sh
 
       - name: Validité de settings.json
         run: jq empty .claude/settings.json
@@ -243,3 +243,6 @@ jobs:
 
       - name: Test du script d'initialisation
         run: bash tests/init-script.sh
+
+      - name: Test de l'agrégat des mesures et de la rubrique du journal (spec 011)
+        run: bash tests/mesures.sh
