@@ -106,4 +106,27 @@ Branche `feat/mesures-workflow`.
 
 ### Prochaine étape
 
-- Revue IA de la PR, réponse à la revue, merge par Yanis.
+- PR #73 ouverte (entrée suivante).
+
+## 2026-11-30 17:17
+
+### Fait
+
+- PR #73 ouverte. CI au vert sur Linux (tests des garde-fous, vérifications du template, journal, secrets) : le script fonctionne aussi avec l'awk du runner.
+- Revue IA en échec deux fois (run 46459601330, puis sa relance) : l'action s'arrête en moins d'une demi-seconde, coût nul, \`is_error: true\`, sans message d'erreur de l'API dans le log.
+
+### Décisions
+
+- Agent : pas de troisième relance avant que Yanis vérifie le jeton de la revue IA.
+
+### Corrections et limites
+
+- Cause non confirmée. Hypothèse : jeton OAuth de la revue IA (\`CLAUDE_CODE_OAUTH_TOKEN\`) refusé, après la limite d'usage atteinte plus tôt dans la journée, ou expiré.
+
+### Incidents et durées
+
+- Incident : revue IA de la PR #73 en échec immédiat, deux fois, cause non visible dans le log · étape : revue · perdu : 10 min (estimé) · gravité : moyenne · suite : issue #63
+
+### Prochaine étape
+
+- Yanis vérifie le jeton de la revue IA, puis relance du job « Revue IA de la PR », réponse à la revue, merge.
