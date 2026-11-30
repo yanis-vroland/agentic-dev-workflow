@@ -43,7 +43,9 @@ done <<<"$changes")
 
 fail=0
 refuse() {
-  echo "Refusé : $1" >&2
+  # Caractères de contrôle neutralisés : un texte de PR ne doit pas forger une
+  # commande de workflow GitHub (« ::error… ») en début de ligne dans les logs
+  echo "Refusé : $(printf '%s' "$1" | LC_ALL=C tr '\001-\037\177' '?')" >&2
   fail=1
 }
 
@@ -99,10 +101,10 @@ check_entries() {
 # le format du modèle ; « - Aucun » est seul. Comparaisons octet par octet : les
 # libellés accentués et « · » sont des littéraux UTF-8.
 check_measures() {
-  local file=$1 content=$2 problem
-  while IFS= read -r problem; do
-    [ -n "$problem" ] && refuse "$problem"
-  done < <(LC_ALL=C awk -v f="$file" '
+  local file=$1 content=$2 problem problems
+  # Sortie lue dans une variable pour tester le code d'awk : une panne d'awk
+  # refuse le journal au lieu de le laisser passer
+  if ! problems=$(LC_ALL=C awk -v f="$file" '
     function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t\r]+$/, "", s); return s }
     function valid_incident(line,   p, n) {
       n = split(line, p, / · /)
@@ -139,7 +141,13 @@ check_measures() {
       if (line ~ /^- Durée : / && valid_duration(line)) next
       printf "%s:%d : ligne « %s » mal formée dans « Incidents et durées » (format du modèle de journal, spec 011).\n", f, NR, line
     }
-    END { flush() }' <<<"$content")
+    END { flush() }' <<<"$content"); then
+    refuse "$file : contrôle de la rubrique « Incidents et durées » impossible (erreur d'awk)."
+    return
+  fi
+  while IFS= read -r problem; do
+    [ -n "$problem" ] && refuse "$problem"
+  done <<<"$problems"
 }
 
 while IFS=$'\t' read -r status path; do

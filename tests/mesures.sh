@@ -350,4 +350,17 @@ for value in 2026-13-45 hier 2026-02-30; do
   fi
 done
 
+# --- Revue de sécurité : séquences de terminal neutralisées ----------------
+
+dsec=$(new_dir)
+journal "$dsec" 2026-11-01-feat-esc.md \
+  "$(entry '2026-11-01 09:00' "$(inc "$(printf 'piege\033]52;c;eA==\a')" spec '2 min (mesuré)' faible aucune)")"
+run_mes "$dsec"
+expect_code "Sécurité : incident avec séquence d'échappement, code 0" 0
+if [[ $out == *$'\033'* || $out == *$'\a'* ]]; then
+  failed "Sécurité : aucune séquence de terminal dans le rapport" "caractère de contrôle présent"
+else
+  pass "Sécurité : aucune séquence de terminal dans le rapport"
+fi
+
 exit $fail

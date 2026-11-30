@@ -73,6 +73,9 @@ fi
 LC_ALL=C awk -v since="$since" '
   function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t\r]+$/, "", s); return s }
   function base(p) { sub(/.*\//, "", p); return p }
+  # Caractères de contrôle neutralisés : un journal ne doit pas envoyer de
+  # séquence de terminal (presse-papiers, lien trompeur) à qui lit le rapport
+  function safe(s) { gsub(/[\001-\037\177]/, "?", s); return s }
   function after(s, prefix) { return substr(s, length(prefix) + 1) }
 
   # parse_incident <ligne> : remplit I[] ; 0 si la ligne est mal formée
@@ -129,7 +132,7 @@ LC_ALL=C awk -v since="$since" '
         t_grav[g, I["prov"]] += I["min"]
       }
       if (I["suite"] == "aucune")
-        pending[++n_open] = I["problem"] " · " s " · " base(FILENAME) " (" header ")"
+        pending[++n_open] = safe(I["problem"]) " · " s " · " safe(base(FILENAME)) " (" safe(header) ")"
     } else if (line ~ /^- Durée : /) {
       if (!parse_duration(line)) { bad(FILENAME, FNR); next }
       if (!counted) next

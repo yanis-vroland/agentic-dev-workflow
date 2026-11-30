@@ -55,3 +55,31 @@ Branche `feat/mesures-workflow`.
 ### Prochaine étape
 
 - Revue de sécurité du diff (\`security-reviewer\`), puis test humain par Yanis.
+
+## 2026-11-30 16:25
+
+### Fait
+
+- Revue de sécurité du diff par \`security-reviewer\` : aucun bloquant, deux points à corriger, trois suggestions.
+- Corrigé, avec un test qui échouait avant la correction :
+  - contrôle de la rubrique fermé en cas de panne : la sortie d'awk est lue dans une variable et son code testé, une panne d'awk refuse le journal (test : awk factice en erreur dans le \`PATH\`) ;
+  - caractères de contrôle neutralisés dans les messages de refus (\`refuse\`, par \`tr\`) : un retour chariot dans un journal ne forge plus de commande de workflow GitHub \`::error\` en début de ligne des logs. Couvre aussi l'affichage des titres, qui existait avant ;
+  - suggestion 4 suivie : \`scripts/mesures.sh\` neutralise les caractères de contrôle du texte des incidents, du nom de fichier et du titre avant affichage.
+- Tous les tests, le lint et shellcheck au vert.
+
+### Décisions
+
+- Agent : suggestion 3 (rubrique vide acceptée, titre « Prochaine étape » approximatif qui lève l'obligation) non suivie ici, car elle durcit CA4 au-delà de la spec : à proposer à Yanis, dans les points d'attention de la PR.
+- Agent : suggestion 5 (le job \`journal\` exécute le script de la PR, qui peut donc réécrire son propre contrôle) hors diff : signalée dans la PR, issue à ouvrir seulement avec l'accord de Yanis.
+
+### Corrections et limites
+
+- Première tentative de neutralisation par une plage de caractères de contrôle dans un motif bash (\`${1//[...]/?}\`) : sans effet, le test a continué d'échouer. Remplacée par \`tr\`.
+
+### Incidents et durées
+
+- Durée : security-reviewer · revue de sécurité de la spec 011 · 2 min (mesuré)
+
+### Prochaine étape
+
+- Test humain par Yanis, puis ouverture de la PR.

@@ -689,6 +689,40 @@ case_add 0 "Spec 011 CA7 : PR qui n'ajoute qu'un journal partiel, ancien journal
 
 - x'
 
+# Revue de sécurité de la spec 011 : le contrôle ne doit pas laisser passer
+# un journal si awk échoue (fail-closed)
+fake=$(mktemp -d "$work/fakeawk.XXXXXX")
+printf '#!/bin/sh\nexit 2\n' >"$fake/awk"
+chmod +x "$fake/awk"
+r=$(new_repo)
+git -C "$r" checkout -q -b feat/pr
+write_file "$r" "$mfile" '# Journal : feat/mesures
+## 2026-10-09 10:00
+### Fait
+- x
+### Prochaine étape
+- y'
+commit_all "$r" "docs: journal de la PR"
+output=$(cd "$r" && PATH="$fake:$PATH" "$script" main feat/pr 2>&1)
+code=$?
+verify 1 "Spec 011 sécurité : awk en erreur, journal refusé (fail-closed)" ""
+
+# Revue de sécurité de la spec 011 : un caractère de contrôle du journal ne
+# doit pas pouvoir forger une commande de workflow GitHub (« ::error »…) en
+# début de ligne dans les logs
+r=$(new_repo)
+git -C "$r" checkout -q -b feat/pr
+write_file "$r" "$mfile" "$(complete_entry "$(printf -- '- x\r::error title=CI::faux positif')")"
+commit_all "$r" "docs: journal de la PR"
+run_script "$r" main feat/pr
+verify 1 "Spec 011 sécurité : ligne avec retour chariot interne refusée" ""
+forged=$(tr '\r' '\n' <<<"$output" | grep -c '^::' || true)
+if [ "$forged" -eq 0 ]; then
+  pass "Spec 011 sécurité : aucune commande de workflow forgée dans la sortie"
+else
+  failed "Spec 011 sécurité : aucune commande de workflow forgée dans la sortie" "$forged ligne(s) commençant par « :: »"
+fi
+
 # --- Usage invalide ----------------------------------------------------------
 
 r=$(new_repo)
