@@ -29,13 +29,13 @@ Branche `docs/spec-011-mesures-workflow`.
 
 ### Fait
 
-- Revue IA de la PR #72 traitée : CA4 restreint aux entrées complètes (avec « Prochaine étape »), CA8 étendu à la gravité, cas limites testables repris en CA13 à CA16, format de `<n>` précisé (décimal à virgule, `?` seulement avec « estimé »), médiane d'un nombre pair, date d'une ligne lue dans l'en-tête de l'entrée, CA1 exige un renvoi depuis la spec 004, README cite #72.
+- Revue IA de la PR #72 traitée : CA4 restreint aux entrées complètes (avec « Prochaine étape »), CA8 étendu à la gravité, cas limites testables repris en CA13 à CA16, format de `<n>` précisé (minutes entières, `?` seulement avec « estimé »), médiane d'un nombre pair, date d'une ligne lue dans l'en-tête de l'entrée, CA1 exige un renvoi depuis la spec 004, README cite #72.
 - Contrôle des noms exclus lancé en local par Yanis sur `origin/main..HEAD` : 0 occurrence.
 
 ### Décisions
 
 - Yanis : création d'une issue par piste (#64 à #71, FieldOps #42 et #43), demandée dans la conversation du 2026-11-30.
-- Agent, à confirmer par Yanis avant `/implement` : les précisions de la revue IA (entrée complète, format décimal, médiane paire, date d'en-tête).
+- Yanis, sur les précisions de la revue IA : rubrique exigée dans une entrée complète seulement, médiane paire par moyenne des deux valeurs centrales, date lue dans l'en-tête de l'entrée. Durées en minutes entières, et non en décimal comme proposé par l'agent : arrondi à la minute supérieure (choix de l'agent, pour ne jamais écrire 0).
 
 ### Corrections et limites
 
@@ -44,4 +44,4 @@ Branche `docs/spec-011-mesures-workflow`.
 
 ### Prochaine étape
 
-- Réponse à la revue IA dans la PR #72, validation des précisions et merge par Yanis.
+- Merge de la PR #72 par Yanis, puis `/implement` de la spec 011.

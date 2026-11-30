@@ -37,7 +37,7 @@ Rubrique `### Incidents et durées`, placée après « Corrections et limites »
 
 Étapes possibles : `cadrage`, `spec`, `maquette`, `tests`, `implémentation`, `revue`, `test humain`, `PR`, `CI`, `session`, `autre`.
 
-- `<n>` : entier ou décimal à une décimale, virgule française (`4`, `0,5`). Une durée de moins de 6 secondes s'écrit `0,1`.
+- `<n>` : nombre entier de minutes, arrondi à la minute supérieure (une durée de 20 secondes s'écrit `1`). Jamais `0` ni de décimale (Yanis, 2026-11-30).
 - `?` à la place de `<n>` : seulement avec « estimé », pour un temps perdu non chiffrable.
 - La date d'une ligne est celle de l'en-tête `## AAAA-MM-JJ HH:MM` de l'entrée qui la contient, jamais celle du nom de fichier.
 - La rubrique est exigée dans toute entrée complète, c'est-à-dire qui contient « Prochaine étape ». Une entrée partielle, qui complète celle du jour (par exemple une rubrique « Fait » seule), ne l'exige pas.
@@ -48,7 +48,7 @@ Rubrique `### Incidents et durées`, placée après « Corrections et limites »
 
 - incidents : nombre, et temps perdu par étape et par gravité, en deux colonnes séparées « mesuré » et « estimé » ;
 - incidents sans suite (`suite : aucune`), à traiter ;
-- durées par subagent : nombre de lancements, médiane (moyenne des deux valeurs centrales pour un nombre pair), maximum, à une décimale.
+- durées par subagent : nombre de lancements, médiane (moyenne des deux valeurs centrales pour un nombre pair, d'où une demi-minute possible, écrite `3,5`), maximum.
 
 ## Critères d'acceptation
 
@@ -61,7 +61,7 @@ Rubrique `### Incidents et durées`, placée après « Corrections et limites »
 ### Contrôle en CI
 
 - CA4 : Étant donné une PR qui ajoute une entrée de journal contenant « Prochaine étape » mais sans rubrique « Incidents et durées », quand la CI des garde-fous tourne, alors elle échoue en nommant le fichier et l'entrée. Une entrée partielle, sans « Prochaine étape », est acceptée.
-- CA5 : Étant donné une PR qui ajoute une ligne `- Incident :` sans l'un des champs `étape`, `perdu`, `gravité` ou `suite`, ou avec une étape, une gravité ou une provenance (`mesuré`, `estimé`) hors liste, ou avec `?` marqué « mesuré », ou avec une durée qui n'est ni un entier ni un décimal à virgule, quand la CI tourne, alors elle échoue en nommant le fichier et la ligne. `perdu : ? min (estimé)` et `perdu : 0,5 min (mesuré)` sont acceptés.
+- CA5 : Étant donné une PR qui ajoute une ligne `- Incident :` sans l'un des champs `étape`, `perdu`, `gravité` ou `suite`, ou avec une étape, une gravité ou une provenance (`mesuré`, `estimé`) hors liste, ou avec `?` marqué « mesuré », ou avec une durée qui n'est pas un entier strictement positif (`0`, `0,5`, `1.5`), quand la CI tourne, alors elle échoue en nommant le fichier et la ligne. `perdu : ? min (estimé)` et `perdu : 1 min (mesuré)` sont acceptés. Même contrôle de la durée pour les lignes `- Durée :`.
 - CA6 : Étant donné une ligne `- Durée :` marquée « estimé », quand la CI tourne, alors elle échoue : une durée de subagent est mesurée ou absente.
 - CA7 : Étant donné des entrées de journal antérieures à cette spec, sans la rubrique, quand la CI tourne, alors elle ne les signale pas : seules les entrées ajoutées par la PR sont contrôlées.
 
@@ -69,7 +69,7 @@ Rubrique `### Incidents et durées`, placée après « Corrections et limites »
 
 - CA8 : Étant donné trois journaux contenant des incidents « mesuré » et « estimé » de plusieurs étapes et gravités, quand on lance `scripts/mesures.sh`, alors le rapport donne pour chaque étape, puis pour chaque gravité, le nombre d'incidents, le temps mesuré et le temps estimé dans deux colonnes distinctes, jamais leur somme. Un incident `perdu : ? min (estimé)` compte dans le nombre, pas dans le temps.
 - CA9 : Étant donné des incidents dont un a `suite : aucune`, quand on lance le script, alors le rapport les liste dans « Sans suite », avec leur fichier de journal.
-- CA10 : Étant donné cinq lignes `- Durée :` pour `test-writer` (2, 3, 4, 5 et 20 min), quand on lance le script, alors le rapport donne pour `test-writer` : 5 lancements, médiane 4 min, maximum 20 min. Avec une sixième ligne de 0,5 min, il donne 6 lancements et une médiane de 3,5 min.
+- CA10 : Étant donné cinq lignes `- Durée :` pour `test-writer` (2, 3, 4, 5 et 20 min), quand on lance le script, alors le rapport donne pour `test-writer` : 5 lancements, médiane 4 min, maximum 20 min. Avec une sixième ligne de 1 min, il donne 6 lancements et une médiane de 3,5 min (moyenne des deux valeurs centrales).
 - CA11 : Étant donné `--depuis 2026-12-01` et un journal créé le 2026-11-28 dont une entrée est datée du 2026-12-02, quand on lance le script, alors seules les lignes des entrées dont l'en-tête est daté du 2026-12-01 ou après sont comptées, celle du 2026-12-02 comprise.
 - CA12 : Étant donné `scripts/mesures.sh`, quand on le lit, alors aucun tuyau ne se termine par `grep -q` ou `head` (piège `pipefail-grep-q-sigpipe`), et `scripts/lint-shell.sh` passe dessus.
 - CA13 : Étant donné un dossier sans journal, ou des journaux sans aucune ligne de mesure, quand on lance le script, alors il affiche « Aucune mesure » et sort avec le code 0.
