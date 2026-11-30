@@ -37,7 +37,7 @@ Rubrique `### Incidents et durées`, placée après « Corrections et limites »
 
 Étapes possibles : `cadrage`, `spec`, `maquette`, `tests`, `implémentation`, `revue`, `test humain`, `PR`, `CI`, `session`, `autre`.
 
-- `<n>` : nombre entier de minutes, arrondi à la minute supérieure (une durée de 20 secondes s'écrit `1`). Jamais `0` ni de décimale (Yanis, 2026-11-30).
+- `<n>` : nombre entier de minutes, arrondi à la minute supérieure (une durée de 20 secondes s'écrit `1`). Jamais `0` ni de décimale (minutes entières : Yanis, 2026-11-30 ; arrondi supérieur : proposé par l'agent).
 - `?` à la place de `<n>` : seulement avec « estimé », pour un temps perdu non chiffrable.
 - La date d'une ligne est celle de l'en-tête `## AAAA-MM-JJ HH:MM` de l'entrée qui la contient, jamais celle du nom de fichier.
 - La rubrique est exigée dans toute entrée complète, c'est-à-dire qui contient « Prochaine étape ». Une entrée partielle, qui complète celle du jour (par exemple une rubrique « Fait » seule), ne l'exige pas.
