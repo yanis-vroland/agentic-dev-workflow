@@ -82,4 +82,28 @@ Branche `feat/mesures-workflow`.
 
 ### Prochaine étape
 
-- Test humain par Yanis, puis ouverture de la PR.
+- Test humain (entrée suivante).
+
+## 2026-11-30 17:14
+
+### Fait
+
+- Test humain positif de Yanis, sans boucle négative : agrégat sur ce dépôt, \`--depuis\` sans mesure, \`--depuis hier\` (usage, code 2), refus par \`verifier-journal.sh\` d'une entrée complète sans rubrique.
+- Pas de \`learning-curator\` : aucune boucle négative.
+- Documents de référence : le template n'a ni cahier des charges, ni architecture technique, ni plan (spec 003). Rien à cocher.
+
+### Décisions
+
+- Yanis : test humain validé.
+
+### Corrections et limites
+
+- Aucune.
+
+### Incidents et durées
+
+- Aucun
+
+### Prochaine étape
+
+- Revue IA de la PR, réponse à la revue, merge par Yanis.
