@@ -23,7 +23,7 @@ Le template n'a ni cahier des charges ni architecture technique propres (spec 00
 
 - **Incident** : friction de la chaîne elle-même, quelle que soit sa durée. Par exemple : une étape rejouée, une commande refusée à tort par un hook ou une permission, une correction demandée par l'humain sur un livrable de l'agent, une revue IA ou une CI en échec, un subagent interrompu, une attente due au workflow. Un bug du produit trouvé par un test n'est pas un incident, mais le temps perdu à cause de la chaîne pour le trouver en est un.
 - **Piège** (spec 005) : leçon sur le code, capitalisée dans `docs/learnings/`. Un incident peut mener à un piège : sa suite le cite.
-- **Durée d'un subagent** : temps d'exécution renvoyé par l'outil qui l'a lancé. Toujours « mesuré », sinon non consigné.
+- **Durée d'un subagent** : temps d'exécution renvoyé par l'outil qui l'a lancé (compte rendu de fin, y compris pour un subagent lancé en arrière-plan). Toujours « mesuré », sinon non consigné. Que l'outil renvoie bien cette durée dans les deux cas est vérifié en premier par `/implement`, sur un lancement réel, et consigné dans le journal.
 
 ## Format
 
@@ -37,45 +37,56 @@ Rubrique `### Incidents et durées`, placée après « Corrections et limites »
 
 Étapes possibles : `cadrage`, `spec`, `maquette`, `tests`, `implémentation`, `revue`, `test humain`, `PR`, `CI`, `session`, `autre`.
 
+- `<n>` : entier ou décimal à une décimale, virgule française (`4`, `0,5`). Une durée de moins de 6 secondes s'écrit `0,1`.
+- `?` à la place de `<n>` : seulement avec « estimé », pour un temps perdu non chiffrable.
+- La date d'une ligne est celle de l'en-tête `## AAAA-MM-JJ HH:MM` de l'entrée qui la contient, jamais celle du nom de fichier.
+- La rubrique est exigée dans toute entrée complète, c'est-à-dire qui contient « Prochaine étape ». Une entrée partielle, qui complète celle du jour (par exemple une rubrique « Fait » seule), ne l'exige pas.
+
 ## Le script
 
 `scripts/mesures.sh [--depuis AAAA-MM-JJ] [dossier]` lit tous les journaux de `docs/journal/` (ou du dossier donné) et affiche un rapport Markdown :
 
 - incidents : nombre, et temps perdu par étape et par gravité, en deux colonnes séparées « mesuré » et « estimé » ;
 - incidents sans suite (`suite : aucune`), à traiter ;
-- durées par subagent : nombre de lancements, médiane, maximum.
+- durées par subagent : nombre de lancements, médiane (moyenne des deux valeurs centrales pour un nombre pair), maximum, à une décimale.
 
 ## Critères d'acceptation
 
 ### Règle et modèle
 
-- CA1 : Étant donné `CLAUDE.md`, quand on lit la section « Reprise de session », alors elle décrit cinq rubriques, dont « Incidents et durées », et dit que l'agent la remplit sans qu'on le demande, avec la définition d'un incident.
+- CA1 : Étant donné `CLAUDE.md`, quand on lit la section « Reprise de session », alors elle décrit cinq rubriques, dont « Incidents et durées », et dit que l'agent la remplit sans qu'on le demande, avec la définition d'un incident, et la spec 004 porte une ligne qui renvoie vers la spec 011 pour cette cinquième rubrique.
 - CA2 : Étant donné le modèle `docs/templates/journal.md`, quand on le lit, alors il contient la rubrique « Incidents et durées » entre « Corrections et limites » et « Prochaine étape », avec le format des lignes et la liste des étapes en commentaire.
 - CA3 : Étant donné un projet initialisé par `scripts/init.sh`, quand on liste ses fichiers, alors il contient `scripts/mesures.sh` et le modèle de journal à cinq rubriques.
 
 ### Contrôle en CI
 
-- CA4 : Étant donné une PR qui ajoute une entrée de journal sans rubrique « Incidents et durées », quand la CI des garde-fous tourne, alors elle échoue en nommant le fichier et l'entrée.
-- CA5 : Étant donné une PR qui ajoute une ligne `- Incident :` sans l'un des champs `étape`, `perdu`, `gravité` ou `suite`, ou avec une étape, une gravité ou une provenance (`mesuré`, `estimé`) hors liste, quand la CI tourne, alors elle échoue en nommant le fichier et la ligne.
+- CA4 : Étant donné une PR qui ajoute une entrée de journal contenant « Prochaine étape » mais sans rubrique « Incidents et durées », quand la CI des garde-fous tourne, alors elle échoue en nommant le fichier et l'entrée. Une entrée partielle, sans « Prochaine étape », est acceptée.
+- CA5 : Étant donné une PR qui ajoute une ligne `- Incident :` sans l'un des champs `étape`, `perdu`, `gravité` ou `suite`, ou avec une étape, une gravité ou une provenance (`mesuré`, `estimé`) hors liste, ou avec `?` marqué « mesuré », ou avec une durée qui n'est ni un entier ni un décimal à virgule, quand la CI tourne, alors elle échoue en nommant le fichier et la ligne. `perdu : ? min (estimé)` et `perdu : 0,5 min (mesuré)` sont acceptés.
 - CA6 : Étant donné une ligne `- Durée :` marquée « estimé », quand la CI tourne, alors elle échoue : une durée de subagent est mesurée ou absente.
 - CA7 : Étant donné des entrées de journal antérieures à cette spec, sans la rubrique, quand la CI tourne, alors elle ne les signale pas : seules les entrées ajoutées par la PR sont contrôlées.
 
 ### Agrégat
 
-- CA8 : Étant donné trois journaux contenant des incidents « mesuré » et « estimé », quand on lance `scripts/mesures.sh`, alors le rapport donne pour chaque étape le temps mesuré et le temps estimé dans deux colonnes distinctes, jamais leur somme.
+- CA8 : Étant donné trois journaux contenant des incidents « mesuré » et « estimé » de plusieurs étapes et gravités, quand on lance `scripts/mesures.sh`, alors le rapport donne pour chaque étape, puis pour chaque gravité, le nombre d'incidents, le temps mesuré et le temps estimé dans deux colonnes distinctes, jamais leur somme. Un incident `perdu : ? min (estimé)` compte dans le nombre, pas dans le temps.
 - CA9 : Étant donné des incidents dont un a `suite : aucune`, quand on lance le script, alors le rapport les liste dans « Sans suite », avec leur fichier de journal.
-- CA10 : Étant donné cinq lignes `- Durée :` pour `test-writer` (2, 3, 4, 5 et 20 min), quand on lance le script, alors le rapport donne pour `test-writer` : 5 lancements, médiane 4 min, maximum 20 min.
-- CA11 : Étant donné `--depuis 2026-12-01`, quand on lance le script, alors seules les entrées datées du 2026-12-01 ou après sont comptées.
+- CA10 : Étant donné cinq lignes `- Durée :` pour `test-writer` (2, 3, 4, 5 et 20 min), quand on lance le script, alors le rapport donne pour `test-writer` : 5 lancements, médiane 4 min, maximum 20 min. Avec une sixième ligne de 0,5 min, il donne 6 lancements et une médiane de 3,5 min.
+- CA11 : Étant donné `--depuis 2026-12-01` et un journal créé le 2026-11-28 dont une entrée est datée du 2026-12-02, quand on lance le script, alors seules les lignes des entrées dont l'en-tête est daté du 2026-12-01 ou après sont comptées, celle du 2026-12-02 comprise.
 - CA12 : Étant donné `scripts/mesures.sh`, quand on le lit, alors aucun tuyau ne se termine par `grep -q` ou `head` (piège `pipefail-grep-q-sigpipe`), et `scripts/lint-shell.sh` passe dessus.
+- CA13 : Étant donné un dossier sans journal, ou des journaux sans aucune ligne de mesure, quand on lance le script, alors il affiche « Aucune mesure » et sort avec le code 0.
+- CA14 : Étant donné un journal ancien dont une ligne `- Incident :` est mal formée, quand on lance le script, alors il écrit le fichier et le numéro de ligne sur la sortie d'erreur, ne compte pas la ligne, compte les autres et sort avec le code 0.
+- CA15 : Étant donné `--depuis 2026-13-45` ou `--depuis hier`, quand on lance le script, alors il affiche son usage et sort avec le code 2.
+- CA16 : Étant donné une PR qui ajoute une rubrique « Incidents et durées » contenant « - Aucun » et une autre ligne, quand la CI tourne, alors elle échoue en nommant le fichier et l'entrée.
 
 ## Cas limites et erreurs
 
-- Aucun journal ou aucune ligne de mesure : le script affiche « Aucune mesure » et sort en succès.
-- Ligne de mesure mal formée dans un ancien journal : le script la signale (fichier et ligne) sur la sortie d'erreur, ne la compte pas, et continue.
-- `--depuis` avec une date invalide : message d'usage, code de sortie 2.
-- Rubrique « Aucun » avec d'autres lignes : la CI refuse (contradiction).
+- Aucun journal ou aucune ligne de mesure : CA13.
+- Ligne de mesure mal formée dans un ancien journal : CA14.
+- `--depuis` avec une date invalide : CA15.
+- Rubrique « Aucun » avec d'autres lignes : CA16.
+- Entrée partielle qui complète celle du jour : rubrique non exigée (CA4).
+- L'outil ne renvoie pas la durée d'un subagent : aucune ligne `- Durée :` pour ce lancement, jamais une estimation (CA6).
 - Une ligne d'incident respecte la règle des traces de contrôle (`CLAUDE.md`, « Noms exclus ») : elle ne cite jamais un nom recherché. Le contrôle des noms exclus couvre déjà les journaux.
-- Temps perdu non chiffrable : `perdu : ? min (estimé)` est accepté et compté comme incident, sans durée.
+- Temps perdu non chiffrable : `perdu : ? min (estimé)`, compté comme incident, sans durée (CA5, CA8).
 
 ## Hors périmètre
 

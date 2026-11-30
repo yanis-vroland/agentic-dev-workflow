@@ -24,3 +24,24 @@ Branche `docs/spec-011-mesures-workflow`.
 ### Prochaine étape
 
 - Merge de la PR par Yanis, puis `/implement` de la spec 011.
+
+## 2026-11-30 12:06
+
+### Fait
+
+- Revue IA de la PR #72 traitée : CA4 restreint aux entrées complètes (avec « Prochaine étape »), CA8 étendu à la gravité, cas limites testables repris en CA13 à CA16, format de `<n>` précisé (décimal à virgule, `?` seulement avec « estimé »), médiane d'un nombre pair, date d'une ligne lue dans l'en-tête de l'entrée, CA1 exige un renvoi depuis la spec 004, README cite #72.
+- Contrôle des noms exclus lancé en local par Yanis sur `origin/main..HEAD` : 0 occurrence.
+
+### Décisions
+
+- Yanis : création d'une issue par piste (#64 à #71, FieldOps #42 et #43), demandée dans la conversation du 2026-11-30.
+- Agent, à confirmer par Yanis avant `/implement` : les précisions de la revue IA (entrée complète, format décimal, médiane paire, date d'en-tête).
+
+### Corrections et limites
+
+- La durée renvoyée par l'outil pour un subagent en arrière-plan n'est pas vérifiée : `/implement` la vérifie en premier sur un lancement réel.
+- La ligne de renvoi dans la spec 004 sera ajoutée par la PR d'implémentation (CA1), pas ici.
+
+### Prochaine étape
+
+- Réponse à la revue IA dans la PR #72, validation des précisions et merge par Yanis.
