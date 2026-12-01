@@ -215,7 +215,7 @@ Le template a été construit avec sa propre chaîne, du 7 au 13 octobre 2026 : 
 | [Spec 008](docs/specs/008-cadrage-et-plan-global.md), cadrage et plan global conduits par l'agent (frictions de Tidemark) | #44 (spec et tests), #46 (implémentation), #50 et #51 (suites) |
 | [Spec 009](docs/specs/009-design-system-et-maquette.md), design system et maquette avant les tests (frictions de Tidemark) | #45 (spec), #52 (implémentation) |
 | [Spec 010](docs/specs/010-noms-exclus.md), garde-fou des noms exclus et contrôle avant publication (frictions de Tidemark) | #58 (spec et garde-fou), #60 (`/publier`) |
-| [Spec 011](docs/specs/011-mesures-du-workflow.md), mesures du workflow : incidents et durées des subagents (issue #64) | #72 (spec) |
+| [Spec 011](docs/specs/011-mesures-du-workflow.md), mesures du workflow : incidents et durées des subagents (issue #64) | #72 (spec), #73 (implémentation) |
 | [ADR-001](docs/adr/001-authentification-ci.md) à [ADR-003](docs/adr/003-strategie-test-first.md) | ADR-001 dans #1 ; ADR-002 et ADR-003 dans #21, tirés des constats des PR #4 à #13 |
 | [ADR-004](docs/adr/004-choix-outil-agent.md), outil d'agent (proposé) | #36 |
 
@@ -303,11 +303,12 @@ Constatées pendant la construction du template ; elles restent vraies aujourd'h
 | `.github/workflows/garde-fous.yml` | CI générique : tests des hooks, test du pre-commit, détection de secrets, contrôle du journal, garde-fou des noms exclus, test du contrôle avant publication |
 | `scripts/verifier-noms-exclus.sh` | refuse un nom de client ou d'employeur réel dans les fichiers suivis et les commits, sans jamais l'afficher ([spec 010](docs/specs/010-noms-exclus.md)) |
 | `scripts/verifier-avant-public.sh` | contrôle avant la mise en public : noms exclus sur tout l'historique, références de PR (`refs/pull/*`) qui exposent un ancien commit, fichiers d'environnement suivis ; lancé par `/publier` |
+| `scripts/mesures.sh` | agrège la rubrique « Incidents et durées » des journaux : temps perdu par étape et par gravité (mesuré et estimé séparés), incidents sans suite, durée des subagents ([spec 011](docs/specs/011-mesures-du-workflow.md)) |
 | `.github/workflows/ai-review.yml` | revue IA de chaque PR |
 | `.github/workflows/template-ci.yml` | CI propre au template, non copiée par `init.sh` |
 | `.github/scripts/verifier-revue-ia.sh` | fait échouer la revue IA si elle n'a pas tourné ou a subi des refus |
 | `.github/scripts/verifier-modeles.sh` | refuse un subagent sans modèle autorisé, et donne à la revue IA le modèle de `reviewer.md` |
-| `.github/scripts/verifier-journal.sh` | refuse une PR qui modifie un journal déjà mergé, ou dont les noms et dates du journal sont invalides |
+| `.github/scripts/verifier-journal.sh` | refuse une PR qui modifie un journal déjà mergé, dont les noms et dates du journal sont invalides, ou dont une entrée complète n'a pas de rubrique « Incidents et durées » conforme ([spec 011](docs/specs/011-mesures-du-workflow.md)) |
 | `.github/pull_request_template.md` | modèle de PR : spec liée, critères couverts, vérifications humaines, corrections |
 | `docs/templates/spec.md` | modèle de spec |
 | `docs/templates/journal.md` | modèle d'entrée de journal, une par branche |

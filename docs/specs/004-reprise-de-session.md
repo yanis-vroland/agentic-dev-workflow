@@ -32,6 +32,7 @@ Le fichier unique `docs/journal.md` est remplacé par un dossier `docs/journal/`
   - **Décisions** : ce qui a été tranché, et par qui ;
   - **Corrections et limites** : ce que l'humain a corrigé et pourquoi, ce que l'agent a mal fait, les limites observées. C'est le rôle de l'ancien journal ;
   - **Prochaine étape** : ce qu'une nouvelle session doit faire en premier pour reprendre.
+- Une cinquième rubrique, **Incidents et durées**, placée avant « Prochaine étape », est ajoutée par la [spec 011](011-mesures-du-workflow.md).
 - L'agent ajoute une entrée, ou complète celle du jour, à chaque commit de travail, dans le même commit, puis pousse la branche. Une session fermée sans prévenir ne perd donc que le travail non committé.
 - Une fois la branche mergée, son fichier n'est plus jamais modifié. Pour corriger une erreur, une autre branche ajoute une entrée dans son propre fichier.
 - L'ancien `docs/journal.md` est déplacé tel quel dans `docs/journal/<date de sa première entrée>-historique.md`. Ce fichier garde l'ancien format de titres (`## AAAA-MM-JJ : sujet`) : un fichier dont le nom finit par `-historique.md` n'est contrôlé que sur son nom.

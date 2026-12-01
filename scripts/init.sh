@@ -91,6 +91,7 @@ files=(
   tests/verifier-noms-exclus.sh
   scripts/verifier-avant-public.sh
   tests/verifier-avant-public.sh
+  scripts/mesures.sh
 )
 while IFS= read -r file; do
   files+=("$file")

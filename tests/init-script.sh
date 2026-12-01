@@ -5,7 +5,8 @@
 # par les critères CA17, CA18 et CA23 de docs/specs/006-revue-securite-et-hooks-qualite.md,
 # par le critère CA13 de docs/specs/007-modele-par-agent.md,
 # par les critères CA6 à CA8 de docs/specs/008-cadrage-et-plan-global.md,
-# et par les critères CA1 et CA2 de docs/specs/010-noms-exclus.md et son cas limite « Socle ».
+# par les critères CA1 et CA2 de docs/specs/010-noms-exclus.md et son cas limite « Socle »,
+# et par le critère CA3 de docs/specs/011-mesures-du-workflow.md.
 # Chaque vérification cite le critère d'acceptation (CAn) ou le cas limite testé.
 # CA20 n'est pas couvert ici : il est vérifié par la CI elle-même.
 # Les fonctions de vérification sont appelées via check, que shellcheck ne suit pas.
@@ -861,5 +862,25 @@ done
 for file in scripts/verifier-avant-public.sh tests/verifier-avant-public.sh; do
   check "Spec 010 Socle : $file exécutable" is_executable "$t/$file"
 done
+
+# --- Spec 011 CA3 : script d'agrégat et modèle de journal à cinq rubriques -----
+
+check "Spec 011 CA3 : précondition, scripts/mesures.sh existe dans le template" \
+  test -f "$template/scripts/mesures.sh"
+t=$(new_repo)
+run_init "$t"
+check_code 0 "Spec 011 CA3 : code de sortie 0"
+check "Spec 011 CA3 : scripts/mesures.sh copié" test -f "$t/scripts/mesures.sh"
+check "Spec 011 CA3 : scripts/mesures.sh identique au template" \
+  same_file "$template/scripts/mesures.sh" "$t/scripts/mesures.sh"
+check "Spec 011 CA3 : scripts/mesures.sh exécutable" is_executable "$t/scripts/mesures.sh"
+check "Spec 011 CA3 : docs/templates/journal.md copié" test -f "$t/docs/templates/journal.md"
+check "Spec 011 CA3 : docs/templates/journal.md identique au template" \
+  same_file "$template/docs/templates/journal.md" "$t/docs/templates/journal.md"
+check "Spec 011 CA3 : le modèle copié contient la rubrique « Incidents et durées »" \
+  grep -qF -- "### Incidents et durées" "$t/docs/templates/journal.md"
+# Cinq rubriques de niveau 3 dans le modèle copié
+check "Spec 011 CA3 : le modèle copié a cinq rubriques (niveau 3)" \
+  test "$(grep -c '^### ' "$t/docs/templates/journal.md")" -eq 5
 
 exit $fail
