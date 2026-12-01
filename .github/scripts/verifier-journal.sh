@@ -127,8 +127,9 @@ check_measures() {
         printf "%s : entrée « %s », « - Aucun » accompagné d autres lignes dans « Incidents et durées ».\n", f, entry
     }
     /^## / { flush(); entry = substr($0, 4); has_next = has_rubric = has_none = lines = in_r = 0; next }
-    /^#/ {
-      in_r = ($0 ~ /^### Incidents et durées[ \t]*$/)
+    # Titres de niveau 1 à 3 seulement : un sous-titre « #### » reste dans la rubrique
+    /^(#|##|###)( |$)/ {
+      in_r =($0 ~ /^### Incidents et durées[ \t]*$/)
       if (in_r) has_rubric = 1
       if ($0 ~ /^### Prochaine étape[ \t]*$/) has_next = 1
       next

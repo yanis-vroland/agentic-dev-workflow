@@ -108,14 +108,15 @@ LC_ALL=C awk -v since="$since" '
     return 1
   }
 
-  FNR == 1 { in_r = 0; date = "" }
+  FNR == 1 { in_r = 0; date = ""; header = "" }
   /^## / {
     in_r = 0
     date = ($0 ~ /^## [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] /) ? substr($0, 4, 10) : ""
     header = substr($0, 4)
     next
   }
-  /^#/ { in_r = ($0 ~ /^### Incidents et durées[ \t]*$/); next }
+  # Titres de niveau 1 à 3 seulement : un sous-titre « #### » reste dans la rubrique
+  /^(#|##|###)( |$)/ { in_r = ($0 ~ /^### Incidents et durées[ \t]*$/); next }
   !in_r || !/^- / { next }
   {
     line = trim($0)
@@ -146,7 +147,7 @@ LC_ALL=C awk -v since="$since" '
   }
 
   function bad(f, n) {
-    printf "%s:%d : ligne de mesure mal formée, ignorée (format : spec 011).\n", f, n > "/dev/stderr"
+    printf "%s:%d : ligne de mesure mal formée, ignorée (format : spec 011).\n", safe(f), n > "/dev/stderr"
   }
 
   function num(x) { return (x == "") ? 0 : x }
