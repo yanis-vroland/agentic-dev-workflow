@@ -363,4 +363,32 @@ else
   pass "Sécurité : aucune séquence de terminal dans le rapport"
 fi
 
+# --- Revue IA de la PR #73 -------------------------------------------------
+
+# Un sous-titre « #### » dans la rubrique ne la ferme pas
+dsub=$(new_dir)
+journal "$dsub" 2026-11-02-feat-sous-titre.md \
+  "$(entry '2026-11-02 09:00' '#### Détail' "$(inc 'apres-sous-titre' spec '3 min (mesuré)' faible 'PR #1')")"
+run_mes "$dsub"
+expect_cells "Revue IA : incident après un sous-titre « #### » compté" "spec${T}1${T}3${T}0" "Étape" spec
+
+# L'en-tête d'un fichier ne déborde pas sur le fichier suivant
+dhdr=$(new_dir)
+journal "$dhdr" 2026-11-03-a.md "$(entry '2026-11-03 09:00' '- Aucun')"
+printf '# Journal : test\n\n### Incidents et durées\n\n%s\n' \
+  "$(inc 'sans-entete' spec '1 min (estimé)' faible aucune)" >"$dhdr/2026-11-04-b.md"
+run_mes "$dhdr"
+expect_not_in "Revue IA : en-tête du fichier précédent non repris" "$(section 'Sans suite')" "2026-11-03 09:00"
+
+# Le nom de fichier est neutralisé aussi sur la sortie d'erreur
+desc=$(new_dir)
+journal "$desc" "$(printf '2026-11-05-x\033]0;t\a.md')" \
+  "$(entry '2026-11-05 09:00' '- Incident : mal formee')"
+run_mes "$desc"
+if [[ $err == *$'\033'* || $err == *$'\a'* ]]; then
+  failed "Revue IA : aucune séquence de terminal sur la sortie d'erreur" "caractère de contrôle présent"
+else
+  pass "Revue IA : aucune séquence de terminal sur la sortie d'erreur"
+fi
+
 exit $fail

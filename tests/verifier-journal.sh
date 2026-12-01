@@ -723,6 +723,15 @@ else
   failed "Spec 011 sécurité : aucune commande de workflow forgée dans la sortie" "$forged ligne(s) commençant par « :: »"
 fi
 
+# Revue IA de la PR #73 : un sous-titre « #### » dans la rubrique ne doit pas
+# soustraire les lignes suivantes au contrôle
+r=$(new_repo)
+git -C "$r" checkout -q -b feat/pr
+write_file "$r" "$mfile" "$(complete_entry "$(printf -- '#### Détail\n\n- Incident : sans champs')")"
+commit_all "$r" "docs: journal de la PR"
+run_script "$r" main feat/pr
+verify 1 "Spec 011 revue IA : ligne mal formée après un sous-titre « #### » refusée" ""
+
 # --- Usage invalide ----------------------------------------------------------
 
 r=$(new_repo)
